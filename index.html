@@ -14,9 +14,8 @@ find-and-replace this placeholder:
   TO DO:
    - Swap the hero photo for your best install (the one you're proudest of).
    - Swap the photo frames in "The Work" for your real before/afters.
-   - Replace the testimonial slots with your archived 5-star reviews
-     (keep them REAL — first name + last initial is plenty), and drop
-     each reviewer's profile picture into their carousel card.
+   - Reviews: 30 real TaskRabbit reviews are in "What clients say".
+     Spare reviews and swap steps are in the _review-backups folder.
    - Add your headshot in the About section.
 ====================================================================
 -->
@@ -361,7 +360,36 @@ find-and-replace this placeholder:
   .avatar-ph{font-family:var(--font-mono);font-size:.58rem;letter-spacing:.02em;color:var(--muted-dark);text-transform:uppercase}
   .rc-id{display:flex;flex-direction:column;gap:5px}
   .rc-name{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.03em;color:var(--paper)}
-  @media(max-width:520px){.rcard{flex-basis:270px;padding:22px 20px}}
+  .rcard{cursor:pointer;transition:border-color .2s ease,background .2s ease}
+  .rcard:hover{border-color:rgba(198,154,78,.55)}
+  .rcard:focus-visible{outline:2px solid var(--brass-bright);outline-offset:-2px}
+  .rc-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;line-clamp:6;overflow:hidden}
+  .rc-src{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+    font-family:var(--font-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-dark);opacity:.75}
+  .rc-more{display:none;color:var(--brass-bright);opacity:1}
+  .rcard.is-clamped .rc-more{display:inline}
+  .avatar-ini{font-family:var(--font-display);font-weight:700;font-size:1rem;letter-spacing:.02em;color:var(--brass-bright)}
+  @media(max-width:520px){.rcard{flex-basis:270px;padding:22px 20px}.rc-text{-webkit-line-clamp:7;line-clamp:7}}
+
+  /* ---------- full review pop-up ---------- */
+  .rv{border:1px solid var(--line-dark);border-radius:4px;padding:0;width:min(560px,calc(100vw - 32px));max-height:min(88vh,720px);
+    background:var(--ink);color:var(--paper);box-shadow:0 30px 80px rgba(0,0,0,.55);overflow:hidden}
+  .rv::backdrop{background:rgba(16,15,12,.78)}
+  .rv[open]{display:flex;flex-direction:column;animation:lbIn .22s ease}
+  .rv-body{padding:30px 28px 22px;overflow-y:auto;min-height:0}
+  .rv-head{display:flex;align-items:center;gap:16px;margin-bottom:20px;padding-right:40px}
+  .rv-head .avatar{width:72px;height:72px}
+  .rv-head .avatar-ini{font-size:1.4rem}
+  .rv-name{font-family:var(--font-display);font-weight:700;font-size:1.25rem;line-height:1.15;color:var(--paper)}
+  .rv-meta{display:block;margin-top:6px;font-family:var(--font-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-dark)}
+  .rv .stars{color:var(--brass-bright);letter-spacing:.18em;font-size:.9rem;display:block;margin-top:6px}
+  .rv-text{font-size:1.06rem;line-height:1.65;color:#ddd5c6;font-style:italic}
+  .rv-actions{display:flex;flex-wrap:wrap;gap:12px;padding:18px 28px 24px;border-top:1px solid var(--line-dark)}
+  .rv-actions .btn{flex:1 1 200px;justify-content:center;text-align:center}
+  .rv-close{all:unset;cursor:pointer;position:absolute;top:14px;right:14px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
+    border:1px solid var(--line-dark);color:var(--paper);font-size:1.5rem;line-height:1;transition:background .2s ease,border-color .2s ease}
+  .rv-close:hover,.rv-close:focus-visible{background:var(--brass);border-color:var(--brass)}
+  @media(max-width:520px){.rv-body{padding:24px 20px 18px}.rv-actions{padding:16px 20px 20px}}
 
   /* ---------- about ---------- */
   .about-grid{display:grid;grid-template-columns:0.85fr 1.15fr;gap:46px;align-items:center}
@@ -500,446 +528,262 @@ find-and-replace this placeholder:
     <div class="sec-head reveal">
       <span class="num">01</span>
       <h2>What clients say</h2>
-      <p class="kicker">A running reel of your favorite 5-star reviews. Replace each slot with a real quote and that client&rsquo;s photo.</p>
+      <p class="kicker">Real 5-star reviews from my TaskRabbit clients. Tap any review to read it in full.</p>
     </div>
-    <!-- PASTE REAL REVIEWS. Keep them genuine — these are empty slots, not sample quotes.
-         15 slots per row, each row's card set is intentionally duplicated once
-         (aria-hidden) so the carousel loops seamlessly — edit BOTH copies of a
-         slot when you swap in a real review. Both rows auto-scroll and can also
-         be dragged/swiped by hand; row 2 starts offset by half a card so the
-         two rows don't line up. -->
-    <div class="carousel reveal" data-row="1" role="region" aria-label="Client review carousel, row 1 of 2">
+    <!-- REVIEWS: real 5-star TaskRabbit reviews, copied word for word.
+         Each card appears ONCE here. The page copies each row's cards at load
+         so the carousel loops with no gap, so there is no second copy to edit.
+         To swap a review, replace one whole <article class="rcard"> ... </article>
+         block with a ready-made card from the _review-backups folder.
+         Photos live in photos/reviews/. A card with no photo shows initials. -->
+    <div class="carousel reveal" data-row="1" role="region" aria-label="Client reviews, row 1 of 2">
       <div class="carousel-track">
         <div class="carousel-set">
-          <article class="rcard">
+          <article class="rcard" data-date="Mar 6, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-01.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Santa Monica</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar"><img src="photos/reviews/geoff-a.png" alt="" width="216" height="216" loading="lazy" decoding="async"></span>
+              <div class="rc-id"><span class="rc-name">Geoff A.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan did an outstanding job installing my Tonal. From the moment he arrived, he was professional, knowledgeable, and incredibly detail-oriented. He took the time to make sure everything was mounted perfectly, aligned correctly, and fully secure. What really stood out was how meticulous he was—he didn’t rush the job and made sure every detail was right before finishing. He also walked me through the setup and made sure everything was working exactly as it should. If you’re looking for someone reliable who takes real pride in their work, Jonathan is the person to book. I would absolutely hire him again and highly recommend him to anyone needing a Tonal installation or similar work done.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Apr 8, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-02.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Venice</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar"><img src="photos/reviews/elizabeth-n.png" alt="" width="216" height="216" loading="lazy" decoding="async"></span>
+              <div class="rc-id"><span class="rc-name">Elizabeth N.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan was a pleasure to work with! Very communicative and friendly. He helped put up my automatic blinds - they look great!&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Dec 23, 2025">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-03.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Downtown LA</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar"><img src="photos/reviews/jess-f.png" alt="" width="216" height="216" loading="lazy" decoding="async"></span>
+              <div class="rc-id"><span class="rc-name">Jess F.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan was very communicative, arrived with all tools needed for the job, and did an excellent job! He hung (5) White Boards for us and they all look great!&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Jun 1, 2025">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-04.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Culver City</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar"><img src="photos/reviews/regan-h.png" alt="" width="216" height="216" loading="lazy" decoding="async"></span>
+              <div class="rc-id"><span class="rc-name">Regan H.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan is a highly skilled, down-to-earth guy. He showed up fully prepared and assembled my son’s Yamaha digital piano perfectly. He is safe and I felt at ease having him in my home as I am a single mother. He even wore his own shoe covers to keep my floors clean! I know he is capable and specializes in far more complex jobs. I will hire him for all future tasks.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Jan 31, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-05.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Pasadena</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar"><img src="photos/reviews/amy-h.png" alt="" width="216" height="216" loading="lazy" decoding="async"></span>
+              <div class="rc-id"><span class="rc-name">Amy H.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan helped with my entire project, not just the specific task I had originally booked for. He was lovely to work with.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Jul 4, 2023">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-06.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Malibu</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar"><img src="photos/reviews/kevin-b.png" alt="" width="216" height="216" loading="lazy" decoding="async"></span>
+              <div class="rc-id"><span class="rc-name">Kevin B.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan was a pleasure to work with. He’s polite, friendly and trustworthy plus he’s very talented and thorough. You should hire him for all your assembly needs.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Oct 18, 2025">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-07.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Beverly Hills</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar"><img src="photos/reviews/christopher-a.png" alt="" width="216" height="216" loading="lazy" decoding="async"></span>
+              <div class="rc-id"><span class="rc-name">Christopher A.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Very professional, prompt and friendly. He put together a sleeper sofa super quickly and cleaned up after. Definitely recommend and would book again.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Apr 18, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-08.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; West Hollywood</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar"><img src="photos/reviews/greg-m.png" alt="" width="216" height="216" loading="lazy" decoding="async"></span>
+              <div class="rc-id"><span class="rc-name">Greg M.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan was incredibly helpful with a task that took multiple days. His attention to detail and communication are both first-rate. Highly recommend Jonathan.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Jan 19, 2025">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-09.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Silver Lake</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar avatar-ini" aria-hidden="true">AS</span>
+              <div class="rc-id"><span class="rc-name">Amyn S.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan was absolutely great to work with. If you are looking for someone to help with furniture assembly or art installation - no matter how complex or how involved- he is your person! We booked him at short notice- he made himself available despite the late time of day! He was super efficient, polite, neat, communicative,respectful of our space and put together a very complex system. Additionally, he is very smart and resourceful offering innovative and workaround solutions to our limitations. Hands down our favourite Tasker for furniture assembly! Thank you Jonathan- our home workspace looks perfect!&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="May 27, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-10.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Echo Park</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar avatar-ini" aria-hidden="true">MK</span>
+              <div class="rc-id"><span class="rc-name">Meena K.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan did an amazing job mounting my TV and hook rack. Everything was installed with precision and looks super clean and polished! He was also incredibly friendly, professional, and easy to work with. Highly recommend!&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="May 3, 2024">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-11.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Manhattan Beach</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar avatar-ini" aria-hidden="true">BI</span>
+              <div class="rc-id"><span class="rc-name">Barb I.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Fantastic job! I couldn't be happier with the result! He took the time to make sure everything was hung at the same height as items on the opposite wall!&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Nov 15, 2023">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-12.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Redondo Beach</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar avatar-ini" aria-hidden="true">DS</span>
+              <div class="rc-id"><span class="rc-name">Daniel S.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan did a great job hanging my mirror and a painting. Will def work with him again.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Mar 7, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-13.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Long Beach</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar avatar-ini" aria-hidden="true">CS</span>
+              <div class="rc-id"><span class="rc-name">Chris S.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan was great to work with. He was able to come the same day through TaskRabbit and install our curtain rods quickly and professionally. Before starting, he made sure to ask my opinion on placement and details so everything turned out exactly how I expected. He was efficient, communicative, and clearly cared about doing the job right. 5 stars - I would definitely work with him again.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Jul 31, 2025">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-14.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Glendale</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar avatar-ini" aria-hidden="true">IL</span>
+              <div class="rc-id"><span class="rc-name">Iliana L.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan brought all the tools needed and did an excellent job putting together a dining room table, six chairs, a coffee table and an end table in one afternoon. He communicated frequently about his arrival time and worked efficiently. I really appreciated his effort, communication and attention to detail. I definitely would hire him again.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Apr 27, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-15.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Burbank</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar avatar-ini" aria-hidden="true">PC</span>
+              <div class="rc-id"><span class="rc-name">Phillippe C.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-        </div>
-        <div class="carousel-set" aria-hidden="true">
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Santa Monica</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Venice</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Downtown LA</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Culver City</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Pasadena</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Malibu</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Beverly Hills</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; West Hollywood</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Silver Lake</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Echo Park</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Manhattan Beach</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Redondo Beach</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Long Beach</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Glendale</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Burbank</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan helped me hang outdoor string lights. He is very friendly, solution oriented, and has great attention to detail. Would hire again!&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
         </div>
       </div>
     </div>
-    <div class="carousel reveal" data-row="2" role="region" aria-label="Client review carousel, row 2 of 2">
+    <div class="carousel reveal" data-row="2" role="region" aria-label="Client reviews, row 2 of 2">
       <div class="carousel-track">
         <div class="carousel-set">
-          <article class="rcard">
+          <article class="rcard" data-date="Nov 12, 2024">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-16.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Santa Monica</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar"><img src="photos/reviews/casie-d.png" alt="" width="216" height="216" loading="lazy" decoding="async"></span>
+              <div class="rc-id"><span class="rc-name">Casie D.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan was excellent with communication, flexible with scheduling, and worked hard with a couple mounting and assembly tasks. He was a pleasure to chat with and I’d definitely hire him again!&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="May 9, 2024">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-17.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Venice</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar"><img src="photos/reviews/katherine-o.png" alt="" width="216" height="216" loading="lazy" decoding="async"></span>
+              <div class="rc-id"><span class="rc-name">Katherine O.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Excellent service. I’m very happy with how everything came out. Thank you.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Aug 21, 2023">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-18.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Downtown LA</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar"><img src="photos/reviews/steven-c.png" alt="" width="216" height="216" loading="lazy" decoding="async"></span>
+              <div class="rc-id"><span class="rc-name">Steven C.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Great work done and great conversationalist.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Mar 9, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-19.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Culver City</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar"><img src="photos/reviews/vaughn-b.png" alt="" width="216" height="216" loading="lazy" decoding="async"></span>
+              <div class="rc-id"><span class="rc-name">Vaughn B.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan was very communicative. He also was professional and friendly and did a great job working on my place!&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Jun 5, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-20.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Pasadena</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar"><img src="photos/reviews/emily-s.png" alt="" width="216" height="216" loading="lazy" decoding="async"></span>
+              <div class="rc-id"><span class="rc-name">Emily S.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Such a great experience - A+ communicator, good person, excellent work.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="May 31, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-21.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Malibu</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar"><img src="photos/reviews/amanda-b.png" alt="" width="216" height="216" loading="lazy" decoding="async"></span>
+              <div class="rc-id"><span class="rc-name">Amanda B.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Great guy and does a great job.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Apr 13, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-22.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Beverly Hills</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar"><img src="photos/reviews/briana-f.png" alt="" width="216" height="216" loading="lazy" decoding="async"></span>
+              <div class="rc-id"><span class="rc-name">Briana F.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Amazing service! Highly recommend for future projects, especially Wayfair&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="May 30, 2025">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-23.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; West Hollywood</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar"><img src="photos/reviews/jennifer-a.png" alt="" width="216" height="216" loading="lazy" decoding="async"></span>
+              <div class="rc-id"><span class="rc-name">Jennifer A.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;He did a great job&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Jan 28, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-24.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Silver Lake</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar avatar-ini" aria-hidden="true">BZ</span>
+              <div class="rc-id"><span class="rc-name">Blake Z.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan did a great job. Explained his rationale behind how he hung various pieces, small/medium/large. Everything was done safely and correctly. And he built my coffee table without instructions!&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Apr 9, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-25.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Echo Park</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar avatar-ini" aria-hidden="true">EN</span>
+              <div class="rc-id"><span class="rc-name">Emma N.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan was great! He arrived on time, completed the tasks quickly and did a really thorough job with hanging my shelves, mirror and window treatments. Highly recommend him!&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Feb 27, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-26.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Manhattan Beach</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar avatar-ini" aria-hidden="true">GC</span>
+              <div class="rc-id"><span class="rc-name">Gary C.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Amazing quality work to install some wall shelves. The precision and attention to detail was perfect. Jonathan is a super friendly and professional person too.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Nov 29, 2025">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-27.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Redondo Beach</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar avatar-ini" aria-hidden="true">OM</span>
+              <div class="rc-id"><span class="rc-name">Oliver M.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Always a pleasure working with Jonathan, great eye for detail, takes his time and needs minimum input. Delivers exactly what you ask for with precision. High attention to detail and focus. Takes real pride in his work which is rare. Lovely person and company too.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="Jun 9, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-28.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Long Beach</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar avatar-ini" aria-hidden="true">MS</span>
+              <div class="rc-id"><span class="rc-name">Michele S.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan was fantastic! He arrived on time, communicated clearly throughout the process, and was incredibly friendly and professional. He assembled both a table and chair quickly and efficiently, and the finished work looks great. He also took the time to clean up everything afterward, which was greatly appreciated. Thank you again, Jonathan, for making the whole experience easy and stress-free. I would definitely recommend him and would gladly hire him again for future projects.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="May 15, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-29.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Glendale</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar avatar-ini" aria-hidden="true">KI</span>
+              <div class="rc-id"><span class="rc-name">Katie I.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Excellent work! Our family just moved into a new home and Jonathan helped us with a few tasks to get the house set up. He has a meticulous attention to detail - the work was all very neat and thorough. Highly recommend.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
-          <article class="rcard">
+          <article class="rcard" data-date="May 25, 2026">
             <div class="rc-head">
-              <span class="avatar"><!-- <img src="photos/reviewer-30.jpg" alt="First name L."> --><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Burbank</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+              <span class="avatar avatar-ini" aria-hidden="true">VP</span>
+              <div class="rc-id"><span class="rc-name">Vinesh P.</span><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
             </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-        </div>
-        <div class="carousel-set" aria-hidden="true">
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Santa Monica</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Venice</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Downtown LA</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Culver City</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Pasadena</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Malibu</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Beverly Hills</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; West Hollywood</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Silver Lake</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Echo Park</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Manhattan Beach</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Redondo Beach</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Long Beach</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Glendale</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
-          </article>
-          <article class="rcard">
-            <div class="rc-head">
-              <span class="avatar"><span class="avatar-ph">Photo</span></span>
-              <div class="rc-id"><span class="rc-name">First name L. &middot; Burbank</span><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
-            </div>
-            <p>[ Paste a real 5-star review here. ]</p>
+            <p class="rc-text">&ldquo;Jonathan was a great tasker. Very respectful and came with all the appropriate tools and materials. He did an efficient job mounting my Ring cameras with Solar panels.&rdquo;</p>
+            <span class="rc-src">TaskRabbit review</span>
           </article>
         </div>
       </div>
@@ -1152,6 +996,26 @@ find-and-replace this placeholder:
   <p class="lb-cap"></p>
 </dialog>
 
+<!-- ===================== FULL REVIEW POP-UP ===================== -->
+<dialog class="rv" id="review-modal" aria-labelledby="rv-name">
+  <button class="rv-close" type="button" aria-label="Close review">&times;</button>
+  <div class="rv-body">
+    <div class="rv-head">
+      <span class="avatar rv-avatar"></span>
+      <div>
+        <span class="rv-name" id="rv-name"></span>
+        <span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+        <span class="rv-meta"></span>
+      </div>
+    </div>
+    <p class="rv-text"></p>
+  </div>
+  <div class="rv-actions">
+    <a class="btn btn-ghost on-dark" href="sms:+13104905859">Text (310) 490-5859</a>
+    <a class="btn btn-primary" href="https://squareup.com/appointments/book/LW6Q9RRQ4TN69" target="_blank" rel="noopener noreferrer">Check availability <span class="arrow">&rarr;</span></a>
+  </div>
+</dialog>
+
 <script>
   // year
   document.getElementById('yr').textContent = new Date().getFullYear();
@@ -1271,6 +1135,15 @@ find-and-replace this placeholder:
       var track = el.querySelector('.carousel-track');
       if(!track) return;
 
+      // the HTML holds each row's cards once; copy the set here so the loop has no gap
+      var set = track.querySelector('.carousel-set');
+      if(set && track.querySelectorAll('.carousel-set').length === 1){
+        var copy = set.cloneNode(true);
+        copy.setAttribute('aria-hidden', 'true');
+        copy.querySelectorAll('.rcard').forEach(function(c){ c.setAttribute('tabindex', '-1'); });
+        track.appendChild(copy);
+      }
+
       var setWidth = 0;
       function measure(){ setWidth = track.scrollWidth / 2; }
       measure();
@@ -1291,10 +1164,11 @@ find-and-replace this placeholder:
         else if(el.scrollLeft < 0) el.scrollLeft += setWidth;
       }
 
-      var dragging = false, hovering = false, startX = 0, startScroll = 0, lastInteraction = 0;
+      var dragging = false, hovering = false, focused = false, startX = 0, startScroll = 0, lastInteraction = 0;
 
       el.addEventListener('mousedown', function(e){
         dragging = true;
+        el.dataset.moved = '0';
         startX = e.pageX; startScroll = el.scrollLeft;
         el.classList.add('dragging');
         lastInteraction = performance.now();
@@ -1303,6 +1177,7 @@ find-and-replace this placeholder:
       window.addEventListener('mousemove', function(e){
         if(!dragging) return;
         el.scrollLeft = startScroll - (e.pageX - startX);
+        if(Math.abs(e.pageX - startX) > 6) el.dataset.moved = '1';
         lastInteraction = performance.now();
       });
       window.addEventListener('mouseup', function(){
@@ -1313,6 +1188,8 @@ find-and-replace this placeholder:
       });
       el.addEventListener('mouseenter', function(){ hovering = true; });
       el.addEventListener('mouseleave', function(){ hovering = false; });
+      el.addEventListener('focusin', function(){ focused = true; });
+      el.addEventListener('focusout', function(){ focused = false; });
       el.addEventListener('touchstart', function(){ lastInteraction = performance.now(); }, {passive:true});
       el.addEventListener('touchmove', function(){ lastInteraction = performance.now(); }, {passive:true});
       el.addEventListener('wheel', function(){ lastInteraction = performance.now(); }, {passive:true});
@@ -1330,7 +1207,7 @@ find-and-replace this placeholder:
         if(last === null) last = now;
         var dt = (now - last) / 1000;
         last = now;
-        if(!dragging && !hovering && (now - lastInteraction) > 500){
+        if(!dragging && !hovering && !focused && !document.querySelector('dialog[open]') && (now - lastInteraction) > 500){
           pos += SPEED_PX_S * dt;
           if(pos >= setWidth) pos -= setWidth;
           else if(pos < 0) pos += setWidth;
@@ -1341,6 +1218,81 @@ find-and-replace this placeholder:
         requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);
+    });
+  })();
+
+  // review cards: show "Read more" on cut-off cards; tap or Enter opens the full review
+  (function(){
+    var modal = document.getElementById('review-modal');
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.carousel-set:not([aria-hidden]) .rcard'));
+    var allCards = document.querySelectorAll('.rcard');
+    if(!modal || !modal.showModal) return;
+
+    allCards.forEach(function(c){
+      var src = c.querySelector('.rc-src');
+      if(src && !src.querySelector('.rc-more')){
+        var more = document.createElement('span');
+        more.className = 'rc-more'; more.textContent = 'Read more';
+        src.appendChild(more);
+      }
+    });
+    function markClamped(){
+      allCards.forEach(function(c){
+        var t = c.querySelector('.rc-text');
+        if(t) c.classList.toggle('is-clamped', t.scrollHeight > t.clientHeight + 2);
+      });
+    }
+    markClamped();
+    window.addEventListener('resize', markClamped);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(markClamped);
+
+    cards.forEach(function(c){
+      var name = c.querySelector('.rc-name');
+      c.setAttribute('tabindex', '0');
+      c.setAttribute('role', 'button');
+      c.setAttribute('aria-haspopup', 'dialog');
+      c.setAttribute('aria-label', 'Read full review from ' + (name ? name.textContent : 'client'));
+    });
+
+    var opener = null;
+    var mAvatar = modal.querySelector('.rv-avatar'), mName = modal.querySelector('.rv-name'),
+        mMeta = modal.querySelector('.rv-meta'), mText = modal.querySelector('.rv-text');
+    function open(card){
+      var av = card.querySelector('.avatar');
+      mAvatar.className = av ? av.className + ' rv-avatar' : 'avatar rv-avatar';
+      mAvatar.innerHTML = av ? av.innerHTML : '';
+      var img = mAvatar.querySelector('img'); if(img) img.removeAttribute('loading');
+      mName.textContent = card.querySelector('.rc-name').textContent;
+      mMeta.textContent = 'TaskRabbit review' + (card.dataset.date ? ' \u00b7 ' + card.dataset.date : '');
+      mText.textContent = card.querySelector('.rc-text').textContent;
+      opener = card.getAttribute('tabindex') === '0' ? card : null;
+      document.documentElement.style.overflow = 'hidden';
+      modal.showModal();
+      modal.querySelector('.rv-body').scrollTop = 0;
+    }
+    modal.addEventListener('close', function(){
+      document.documentElement.style.overflow = '';
+      if(opener) opener.focus({preventScroll:true});
+    });
+    modal.querySelector('.rv-close').addEventListener('click', function(){ modal.close(); });
+    // a click on the dark area outside the panel closes it
+    modal.addEventListener('click', function(e){
+      if(e.target !== modal) return;
+      var r = modal.getBoundingClientRect();
+      if(e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) modal.close();
+    });
+
+    document.querySelectorAll('.carousel').forEach(function(row){
+      row.addEventListener('click', function(e){
+        var card = e.target.closest('.rcard');
+        if(!card) return;
+        if(row.dataset.moved === '1'){ row.dataset.moved = '0'; return; } // that was a drag, not a tap
+        open(card);
+      });
+      row.addEventListener('keydown', function(e){
+        var card = e.target.closest && e.target.closest('.rcard');
+        if(card && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); open(card); }
+      });
     });
   })();
 </script>

@@ -372,7 +372,7 @@ find-and-replace this placeholder:
   @media(max-width:520px){.rcard{flex-basis:270px;padding:22px 20px}.rc-text{-webkit-line-clamp:7;line-clamp:7}}
 
   /* ---------- full review pop-up ---------- */
-  .rv{border:1px solid var(--line-dark);border-radius:4px;padding:0;width:min(560px,calc(100vw - 32px));max-height:min(88vh,720px);
+  .rv{position:fixed;inset:0;margin:auto;height:fit-content;border:1px solid var(--line-dark);border-radius:4px;padding:0;width:min(560px,calc(100vw - 32px));max-height:min(88vh,720px);
     background:var(--ink);color:var(--paper);box-shadow:0 30px 80px rgba(0,0,0,.55);overflow:hidden}
   .rv::backdrop{background:rgba(16,15,12,.78)}
   .rv[open]{display:flex;flex-direction:column;animation:lbIn .22s ease}

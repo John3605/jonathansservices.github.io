@@ -197,6 +197,10 @@ find-and-replace this placeholder:
 
   .hero .wrap{max-width:1450px}
   .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+  .hero-grid:not(:has(.hero-photo)){grid-template-columns:1fr;justify-items:center;text-align:center}
+  .hero-grid:not(:has(.hero-photo)) h1{max-width:18ch;margin-left:auto;margin-right:auto}
+  .hero-grid:not(:has(.hero-photo)) p.lede{margin-left:auto;margin-right:auto}
+  .hero-grid:not(:has(.hero-photo)) .cta-row{justify-content:center;margin-bottom:0}
   .hero-photo{position:relative}
   .hero-frame{aspect-ratio:4/5}
   @media(max-width:900px){
@@ -469,18 +473,24 @@ find-and-replace this placeholder:
         <a class="btn btn-primary" href="https://squareup.com/appointments/book/LW6Q9RRQ4TN69" target="_blank" rel="noopener noreferrer">Book a time <span class="arrow">&rarr;</span></a>
         <a class="btn btn-ghost on-dark" href="https://www.taskrabbit.com/profile/jonathan-c--208" target="_blank" rel="noopener noreferrer">Read what people have to say <span class="arrow">&rarr;</span></a>
       </div>
+      <!-- HIDDEN UNTIL THE HERO PHOTO IS READY: to bring this back, move it out of this comment together with the photo block below.
       <div class="spec">
         <span><b>EN/ES</b> Bilingual</span><span class="dot">&middot;</span>
         <span><b>Background/ID verified</b></span>
       </div>
+      -->
     </div>
+    <!-- HIDDEN UNTIL THE BEST-INSTALL PHOTO IS READY. To bring it back: upload photos/best-install.jpg, delete the opening
+         and closing comment lines around this block (and around the EN/ES line above), and replace the <span class="ph"> line with the <img> line.
+         The hero automatically goes back to two columns when this block is present.
     <div class="hero-photo reveal">
       <div class="frame hero-frame">
         <span class="corner tl"></span><span class="corner br"></span>
-        <!-- <img src="photos/best-install.jpg" alt="Jonathan's favorite install"> -->
+        <img src="photos/best-install.jpg" alt="Jonathan's favorite install">
         <span class="ph"><b>Add your best install</b>the one job you&rsquo;re proudest of</span>
       </div>
     </div>
+    -->
   </div>
 </section>
 

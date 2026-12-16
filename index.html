@@ -340,12 +340,15 @@ find-and-replace this placeholder:
   .carousel{
     overflow-x:auto;overflow-y:hidden;position:relative;cursor:grab;
     -webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;
-    -webkit-mask-image:linear-gradient(to right,transparent,black 48px,black calc(100% - 48px),transparent);
-            mask-image:linear-gradient(to right,transparent,black 48px,black calc(100% - 48px),transparent);
+    overscroll-behavior-x:contain;
   }
+  .carousel-frame{position:relative}
+  .carousel-frame::before,.carousel-frame::after{content:"";position:absolute;top:0;bottom:0;width:48px;z-index:2;pointer-events:none}
+  .carousel-frame::before{left:0;background:linear-gradient(to right,var(--ink-soft),rgba(39,35,32,0))}
+  .carousel-frame::after{right:0;background:linear-gradient(to left,var(--ink-soft),rgba(39,35,32,0))}
   .carousel::-webkit-scrollbar{display:none}
   .carousel.dragging{cursor:grabbing;scroll-behavior:auto;user-select:none}
-  .carousel + .carousel{margin-top:20px}
+  .carousel-frame + .carousel-frame{margin-top:20px}
   .carousel-track{display:flex;gap:20px;width:max-content}
   .carousel-set{display:flex;gap:20px}
   .rcard{
@@ -1135,95 +1138,153 @@ find-and-replace this placeholder:
     });
   })();
 
-  // review carousels: auto-scroll right-to-left, draggable/swipeable, infinite loop
+  // review carousels: auto-scroll right-to-left, draggable/swipeable, endless in both directions.
+  // The row holds three copies of the cards and always rests in the middle one, so there is
+  // room to scroll either way. Whenever the user is not mid-gesture it quietly hops by exactly
+  // one copy's width, which looks identical, so the loop never runs out and never goes blank.
   (function(){
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     var SPEED_PX_S = 36; // both rows run at 75% of the original single-row speed
+    var RESUME_MS = 900; // auto-scroll waits this long after the last user touch/scroll
     var carousels = Array.prototype.slice.call(document.querySelectorAll('.carousel'));
 
     carousels.forEach(function(el){
       var track = el.querySelector('.carousel-track');
-      if(!track) return;
+      var original = track && track.querySelector('.carousel-set');
+      if(!original) return;
 
-      // the HTML holds each row's cards once; copy the set here so the loop has no gap
-      var set = track.querySelector('.carousel-set');
-      if(set && track.querySelectorAll('.carousel-set').length === 1){
-        var copy = set.cloneNode(true);
+      // fade-out edges are drawn by overlays on this wrapper (a CSS mask on the scrolling
+      // element itself is slow to repaint on iPhones)
+      var frame = document.createElement('div');
+      frame.className = 'carousel-frame';
+      el.parentNode.insertBefore(frame, el);
+      frame.appendChild(el);
+
+      // the HTML holds each row's cards once; add a copy before and after so the loop has no ends
+      function makeCopy(){
+        var copy = original.cloneNode(true);
         copy.setAttribute('aria-hidden', 'true');
         copy.querySelectorAll('.rcard').forEach(function(c){ c.setAttribute('tabindex', '-1'); });
-        track.appendChild(copy);
+        return copy;
+      }
+      track.insertBefore(makeCopy(), original);
+      track.appendChild(makeCopy());
+
+      var pitch = 0;      // distance from the start of one copy to the start of the next
+      var pos = 0;        // our own float position (scrollLeft only reports whole pixels)
+      var lastWrite = null;
+      var lastUser = 0, lastTouch = 0;
+      var dragging = false, touching = false, hovering = false, focused = false, visible = true;
+      var startX = 0, startScroll = 0, idleTimer = null;
+
+      function setLeft(v){ lastWrite = v; el.scrollLeft = v; pos = v; }
+
+      // keep the view inside the middle copy
+      function normalize(){
+        if(pitch <= 0) return;
+        var sl = el.scrollLeft;
+        if(sl >= 2 * pitch) setLeft(sl - pitch);
+        else if(sl < pitch) setLeft(sl + pitch);
       }
 
-      var setWidth = 0;
-      function measure(){ setWidth = track.scrollWidth / 2; }
+      function measure(){
+        var sets = track.querySelectorAll('.carousel-set');
+        var np = sets[1].offsetLeft - sets[0].offsetLeft;
+        if(np <= 0) return;
+        if(pitch){
+          var rel = (el.scrollLeft - pitch) / pitch;
+          pitch = np;
+          setLeft(np * (1 + rel));
+        } else {
+          pitch = np;
+          setLeft(pitch);
+        }
+      }
       measure();
       window.addEventListener('resize', measure);
 
       // row 2 starts staggered half a card (+ half the gap) after row 1
       if(el.dataset.row === '2'){
-        var firstCard = track.querySelector('.rcard');
+        var firstCard = original.querySelector('.rcard');
         if(firstCard){
           var gap = parseFloat(getComputedStyle(track).columnGap) || 20;
-          el.scrollLeft = (firstCard.offsetWidth + gap) / 2;
+          setLeft(pitch + (firstCard.offsetWidth + gap) / 2);
         }
       }
 
-      function wrap(){
-        if(setWidth <= 0) return;
-        if(el.scrollLeft >= setWidth) el.scrollLeft -= setWidth;
-        else if(el.scrollLeft < 0) el.scrollLeft += setWidth;
+      function settle(){
+        if(touching || dragging){ idleTimer = setTimeout(settle, 200); return; }
+        normalize();
       }
-
-      var dragging = false, hovering = false, focused = false, startX = 0, startScroll = 0, lastInteraction = 0;
+      el.addEventListener('scroll', function(){
+        var sl = el.scrollLeft;
+        if(lastWrite !== null && Math.abs(sl - lastWrite) < 2) return; // our own move
+        lastUser = performance.now();
+        // far past the safe zone (a very hard fling): hop now, otherwise wait until motion stops
+        if(sl < 150 || sl > el.scrollWidth - el.clientWidth - 150) normalize();
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(settle, 140);
+      }, {passive:true});
 
       el.addEventListener('mousedown', function(e){
+        if(e.button !== 0 || performance.now() - lastTouch < 700) return; // ignore touch-emulated mouse events
         dragging = true;
         el.dataset.moved = '0';
         startX = e.pageX; startScroll = el.scrollLeft;
         el.classList.add('dragging');
-        lastInteraction = performance.now();
+        lastUser = performance.now();
         e.preventDefault();
       });
       window.addEventListener('mousemove', function(e){
         if(!dragging) return;
         el.scrollLeft = startScroll - (e.pageX - startX);
         if(Math.abs(e.pageX - startX) > 6) el.dataset.moved = '1';
-        lastInteraction = performance.now();
+        lastUser = performance.now();
       });
       window.addEventListener('mouseup', function(){
         if(!dragging) return;
         dragging = false;
         el.classList.remove('dragging');
-        lastInteraction = performance.now();
+        lastUser = performance.now();
       });
-      el.addEventListener('mouseenter', function(){ hovering = true; });
-      el.addEventListener('mouseleave', function(){ hovering = false; });
+      if(canHover){
+        el.addEventListener('mouseenter', function(){ hovering = true; });
+        el.addEventListener('mouseleave', function(){ hovering = false; });
+      }
       el.addEventListener('focusin', function(){ focused = true; });
       el.addEventListener('focusout', function(){ focused = false; });
-      el.addEventListener('touchstart', function(){ lastInteraction = performance.now(); }, {passive:true});
-      el.addEventListener('touchmove', function(){ lastInteraction = performance.now(); }, {passive:true});
-      el.addEventListener('wheel', function(){ lastInteraction = performance.now(); }, {passive:true});
-      el.addEventListener('scroll', wrap, {passive:true});
+      el.addEventListener('touchstart', function(){ touching = true; lastUser = lastTouch = performance.now(); }, {passive:true});
+      el.addEventListener('touchmove', function(){ lastUser = lastTouch = performance.now(); }, {passive:true});
+      function touchDone(){ touching = false; lastUser = lastTouch = performance.now(); }
+      el.addEventListener('touchend', touchDone, {passive:true});
+      el.addEventListener('touchcancel', touchDone, {passive:true});
+      el.addEventListener('wheel', function(){ lastUser = performance.now(); }, {passive:true});
 
       if(reduce) return; // manual scroll/drag/swipe still works; just no auto-advance
 
-      // el.scrollLeft rounds to whole pixels on read-back, so accumulating the
-      // sub-pixel per-frame increment via "el.scrollLeft += x" drifts fast
-      // (each ~0.6px step rounds up to 1px, ~67% too fast). Keep our own
-      // float position and only resync it from the DOM while paused.
-      var pos = el.scrollLeft;
+      if('IntersectionObserver' in window){
+        new IntersectionObserver(function(entries){ visible = entries[0].isIntersecting; }).observe(frame);
+      }
+
+      // el.scrollLeft rounds to whole pixels on read-back, so accumulating the sub-pixel
+      // per-frame step via "el.scrollLeft += x" runs far too fast. Keep our own float
+      // position, write it out, and re-read the real position whenever the user takes over.
       var last = null;
       function tick(now){
         if(last === null) last = now;
-        var dt = (now - last) / 1000;
+        var dt = Math.min((now - last) / 1000, 0.1);
         last = now;
-        if(!dragging && !hovering && !focused && !document.querySelector('dialog[open]') && (now - lastInteraction) > 500){
-          pos += SPEED_PX_S * dt;
-          if(pos >= setWidth) pos -= setWidth;
-          else if(pos < 0) pos += setWidth;
-          el.scrollLeft = pos;
-        } else {
+        var busy = dragging || touching || hovering || focused ||
+                   document.querySelector('dialog[open]') || (now - lastUser) < RESUME_MS;
+        if(busy || !visible || pitch <= 0){
           pos = el.scrollLeft;
+        } else {
+          pos += SPEED_PX_S * dt;
+          if(pos >= 2 * pitch) pos -= pitch;
+          else if(pos < pitch) pos += pitch;
+          lastWrite = pos;
+          el.scrollLeft = pos;
         }
         requestAnimationFrame(tick);
       }
